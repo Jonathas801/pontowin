@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PontoWin</title>
+    <!-- Sugestão de ícone para Capacitor/PWA (salve a imagem aprovada como pontowin-icon.jpg) -->
+    <link rel="icon" type="image/jpeg" href="pontowin-icon.jpg">
+    <link rel="apple-touch-icon" href="pontowin-icon.jpg">
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        cream: '#F4F9F5',
+                        sage: {
+                            50: '#F4F9F5',
+                            100: '#E8F5EC',
+                            200: '#D1EBDA',
+                            300: '#A5D6B7',
+                            400: '#6FB88B',
+                            500: '#459667',
+                            600: '#31784F',
+                            700: '#275F3F',
+                            800: '#214C34',
+                            900: '#1B3F2C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] .chevron { transform: rotate(180deg); }
+        .chevron { transition: transform 0.2s ease; }
+    </style>
+</head>
+<body class="bg-sage-50 text-sage-900 dark:bg-zinc-950 dark:text-sage-100 min-h-screen transition-colors duration-200 pb-10">
+
+    <div class="max-w-md mx-auto px-4 pt-6 space-y-4">
+
+        <!-- Cabeçalho -->
+        <header class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img
+                    src="pontowin-icon.jpg"
+                    alt="Logo PontoWin"
+                    onerror="this.style.display='none'"
+                    class="w-11 h-11 rounded-2xl object-cover border border-sage-200 dark:border-zinc-800 shadow-sm"
+                >
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-sage-900 dark:text-sage-100">PontoWin</h1>
+                    <p id="dataHoje" class="text-xs text-sage-600 dark:text-sage-400 capitalize"></p>
+                </div>
+            </div>
+            <button id="btnTema" type="button" aria-label="Alternar tema" class="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-sage-200 dark:border-zinc-800 shadow-sm text-sage-700 dark:text-sage-300">
+                <span id="iconeTema">🌙</span>
+            </button>
+        </header>
+
+        <!-- Card Principal: Previsão de Saída -->
+        <section class="bg-white dark:bg-zinc-900 rounded-2xl p-5 border border-sage-200 dark:border-zinc-800 shadow-sm text-center space-y-2">
+            <p class="text-xs font-medium uppercase tracking-wider text-sage-600 dark:text-sage-400">Previsão de Saída</p>
+            <div id="horarioSaidaPrevisto" class="text-4xl font-bold tracking-tight text-sage-700 dark:text-sage-400">--:--</div>
+            <p id="janelaTolerancia" class="text-xs text-sage-600 dark:text-zinc-400">Preencha sua entrada para calcular</p>
+            <div id="statusSaldo" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sage-100 dark:bg-sage-900/50 text-sage-800 dark:text-sage-200"></div>
+        </section>
+
+        <!-- Ação Rápida: Bater Ponto Agora -->
+        <button id="btnBaterAgora" type="button" class="w-full py-3.5 rounded-2xl bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-semibold shadow-sm transition flex items-center justify-center gap-2">
+            <span>⏱</span>
+            <span id="labelBaterAgora">Bater Ponto Agora</span>
+        </button>
+
+        <!-- Grade de Horários do Dia -->
+        <section class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-sage-200 dark:border-zinc-800 shadow-sm space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label for="inEntrada" class="block text-xs font-medium text-sage-700 dark:text-sage-300 mb-1">Entrada</label>
+                    <input id="inEntrada" type="time" class="w-full px-3 py-2 rounded-xl border border-sage-200 dark:border-zinc-700 bg-sage-50 dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                </div>
+                <div>
+                    <label for="inAlmocoSaida" class="block text-xs font-medium text-sage-700 dark:text-sage-300 mb-1">Saída Almoço</label>
+                    <input id="inAlmocoSaida" type="time" class="w-full px-3 py-2 rounded-xl border border-sage-200 dark:border-zinc-700 bg-sage-50 dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                </div>
+                <div>
+                    <label for="inAlmocoVolta" class="block text-xs font-medium text-sage-700 dark:text-sage-300 mb-1">Volta Almoço</label>
+                    <input id="inAlmocoVolta" type="time" class="w-full px-3 py-2 rounded-xl border border-sage-200 dark:border-zinc-700 bg-sage-50 dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                </div>
+                <div>
+                    <label for="inSaidaReal" class="block text-xs font-medium text-sage-700 dark:text-sage-300 mb-1">Saída Real</label>
+                    <input id="inSaidaReal" type="time" class="w-full px-3 py-2 rounded-xl border border-sage-200 dark:border-zinc-700 bg-sage-50 dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-1">
+                <button id="btnSalvarDia" type="button" class="flex-1 py-2.5 rounded-xl bg-sage-100 hover:bg-sage-200 dark:bg-sage-900/50 dark:hover:bg-sage-900 text-sage-800 dark:text-sage-200 text-xs font-semibold transition">
+                    Salvar no Histórico
+                </button>
+                <button id="btnLimparDia" type="button" class="px-4 py-2.5 rounded-xl border border-sage-200 dark:border-zinc-700 text-sage-600 dark:text-zinc-400 text-xs font-medium">
+                    Limpar
+                </button>
+            </div>
+        </section>
+
+        <!-- Timer de Almoço -->
+        <section class="bg-white dark:bg-zinc-900 rounded-2xl p-4 border border-sage-200 dark:border-zinc-800 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-sage-900 dark:text-sage-100">Timer de Almoço</h2>
+                <span id="timerDisplay" class="font-mono text-lg font-bold text-sage-700 dark:text-sage-400">00:00</span>
+            </div>
+
+            <!-- Botões rápidos de tempo -->
+            <div class="grid grid-cols-4 gap-2">
+                <button type="button" data-min="15" class="btn-preset-timer py-2 rounded-xl text-xs font-semibold border border-sage-200 dark:border-zinc-700 hover:bg-sage-100 dark:hover:bg-zinc-800 transition">15 min</button>
+                <button type="button" data-min="30" class="btn-preset-timer py-2 rounded-xl text-xs font-semibold border border-sage-200 dark:border-zinc-700 hover:bg-sage-100 dark:hover:bg-zinc-800 transition">30 min</button>
+                <button type="button" data-min="60" class="btn-preset-timer py-2 rounded-xl text-xs font-semibold border border-sage-200 dark:border-zinc-700 hover:bg-sage-100 dark:hover:bg-zinc-800 transition">1 hora</button>
+                <input id="inTimerCustom" type="number" min="1" max="180" placeholder="Outro" class="px-2 py-2 rounded-xl text-xs text-center border border-sage-200 dark:border-zinc-700 bg-sage-50 dark:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-sage-500">
+            </div>
+
+            <div class="flex gap-2">
+                <button id="btnIniciarTimer" type="button" class="flex-1 py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition">
+                    Iniciar Timer
+                </button>
+                <button id="btnPararTimer" type="button" class="hidden flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                    Cancelar Timer
+                </button>
+            </div>
+            <p id="timerInfo" class="hidden text-[11px] text-center text-sage-600 dark:text-zinc-400"></p>
+        </section>
+
+        <!-- Accordion: Configurações -->
+        <details class="bg-white dark:bg-zinc-900 rounded-2xl border border-sage-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+            <summary class="px-4 py-3.5 flex items-center justify-between cursor-pointer select-none">
+                <span class="text-sm font-semibold text-sage-900 dark:text-sage-100">⚙️ Configurações</span>
+                <span class="chevron text-sage-500 text-xs">▼</span>
+            </summary>
+            <div class="px-4 pb-4 pt-1 space-y-3 border-t border-sage-100 dark:border-zinc-800 text-xs">
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <div>
+                        <label for="cfgJornada" class="block text-sage-700 dark:text-sage-300 font-medium mb-1">Carga Horária</label>
+                        <select id="cfgJornada" class="w-full px-3 py-2 rounded-xl border border-sage-200 dark:border-zinc-700 bg-sage-50 dark:bg-zinc-800">
+                            <option value="360">6 horas</option>
+                            <option value="440">7h 20min</option>
+                            <option value="480" selected>8 horas</option>
+                            <option value="528">8h 48min</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="cfgAlmocoPadrao" class="block text-sage-700 dark:text-sage-300 font-medium mb-1">Almoço Padrão (min)</label>
+                        <input id="cfgAlmocoPadrao" type="number" value="60" min="0" max="180" class="w-full px-3 py-2 rounded-xl border border-sage-200 dark:border-zinc-700 bg-sage-50 dark:bg-zinc-800">
+                    </div>
+                </div>
+                <label class="flex items-center justify-between pt-1">
+                    <span class="text-sage-700 dark:text-sage-300 font-medium">Avisar 5 min antes da saída</span>
+                    <input id="cfgNotificarSaida" type="checkbox" checked class="w-4 h-4 accent-sage-600">
+                </label>
+                <div class="flex gap-2 pt-2 border-t border-sage-100 dark:border-zinc-800">
+                    <button id="btnExportarBackup" type="button" class="flex-1 py-2 rounded-xl border border-sage-200 dark:border-zinc-700 font-medium hover:bg-sage-50 dark:hover:bg-zinc-800">Backup (JSON)</button>
+                    <label class="flex-1 py-2 rounded-xl border border-sage-200 dark:border-zinc-700 font-medium text-center cursor-pointer hover:bg-sage-50 dark:hover:bg-zinc-800">
+                        Restaurar
+                        <input id="inImportarBackup" type="file" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </details>
+
+        <!-- Accordion: Histórico e Banco de Horas -->
+        <details class="bg-white dark:bg-zinc-900 rounded-2xl border border-sage-200 dark:border-zinc-800 shadow-sm overflow-hidden">
+            <summary class="px-4 py-3.5 flex items-center justify-between cursor-pointer select-none">
+                <span class="text-sm font-semibold text-sage-900 dark:text-sage-100">📋 Histórico e Banco de Horas</span>
+                <span id="saldoTotalBadge" class="text-xs font-semibold text-sage-700 dark:text-sage-400">0 min</span>
+            </summary>
+            <div class="px-4 pb-4 pt-2 space-y-3 border-t border-sage-100 dark:border-zinc-800">
+                <div class="flex gap-2">
+                    <button id="btnExportarCSV" type="button" class="flex-1 py-2 rounded-xl bg-sage-100 dark:bg-sage-900/50 text-sage-800 dark:text-sage-200 text-xs font-semibold">Exportar CSV</button>
+                    <button id="btnCopiarResumo" type="button" class="flex-1 py-2 rounded-xl border border-sage-200 dark:border-zinc-700 text-xs font-medium">Copiar Texto</button>
+                </div>
+                <div id="listaHistorico" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+            </div>
+        </details>
+
+    </div>
+
+    <!-- Aviso flutuante (Toast) -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-xl bg-sage-900 text-white text-xs font-medium shadow-lg z-50"></div>
+
+    <script>
+        // ===== UTILITÁRIOS =====
+        const $ = (id) => document.getElementById(id);
+        const hojeISO = () => {
+            const d = new Date();
+            const offsetMs = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - offsetMs).toISOString().slice(0, 10);
+        };
+        const agoraHHMM = () => {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        };
+        const toMin = (hhmm) => {
+            if (!hhmm || !hhmm.includes(':')) return null;
+            const [h, m] = hhmm.split(':').map(Number);
+            if (Number.isNaN(h) || Number.isNaN(m)) return null;
+            return h * 60 + m;
+        };
+        const toHHMM = (min) => {
+            const norm = ((min % 1440) + 1440) % 1440;
+            return `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`;
+        };
+        const fmtSaldo = (min) => {
+            const safeMin = Number(min) || 0;
+            const sinal = safeMin > 0 ? '+' : safeMin < 0 ? '-' : '';
+            const abs = Math.abs(safeMin);
+            const h = Math.floor(abs / 60);
+            const m = abs % 60;
+            return h > 0 ? `${sinal}${h}h ${m}m` : `${sinal}${m} min`;
+        };
+        const escapeHTML = (str) => String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        let toastTimeout = null;
+        const showToast = (msg) => {
+            const t = $('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => t.classList.add('hidden'), 2600);
+        };
+
+        const baixarArquivo = (conteudo, mimeType, nomeArquivo) => {
+            const blob = new Blob([conteudo], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nomeArquivo;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        };
+
+        // ===== NOTIFICAÇÕES NATIVAS (CAPACITOR) =====
+        const LocalNotifications = window.Capacitor?.Plugins?.LocalNotifications;
+        async function pedirPermissaoNotificacao() {
+            if (LocalNotifications) {
+                try {
+                    const perm = await LocalNotifications.requestPermissions();
+                    return perm.display === 'granted';
+                } catch { return false; }
+            }
+            if ('Notification' in window && Notification.permission !== 'denied') {
+                try {
+                    return (await Notification.requestPermission()) === 'granted';
+                } catch { return false; }
+            }
+            return false;
+        }
+        async function agendarNotificacao(id, titulo, corpo, dataAlvo) {
+            if (!(dataAlvo instanceof Date) || Number.isNaN(dataAlvo.getTime()) || dataAlvo.getTime() <= Date.now()) return;
+            const ok = await pedirPermissaoNotificacao();
+            if (!ok) return;
+            if (LocalNotifications) {
+                await LocalNotifications.cancel({ notifications: [{ id }] }).catch(() => {});
+                await LocalNotifications.schedule({
+                    notifications: [{
+                        id,
+                        title: titulo,
+                        body: corpo,
+                        schedule: { at: dataAlvo },
+                        sound: null,
+                        smallIcon: 'ic_stat_icon_config_sample'
+                    }]
+                }).catch(() => {});
+            }
+        }
+        async function cancelarNotificacao(id) {
+            if (LocalNotifications) {
+                await LocalNotifications.cancel({ notifications: [{ id }] }).catch(() => {});
+            }
+        }
+
+        // ===== ESTADO E STORAGE =====
+        const KEY_CFG = 'pw_config';
+        const KEY_DIA = 'pw_dia_atual';
+        const KEY_HIST = 'pw_historico';
+        const KEY_TEMA = 'pw_tema';
+        const KEY_TIMER = 'pw_timer_fim';
+
+        const safeParseJSON = (raw, fallback) => {
+            try { return JSON.parse(raw); } catch { return fallback; }
+        };
+        const getConfig = () => ({
+            jornada: 480,
+            almocoPadrao: 60,
+            notificarSaida: true,
+            ...safeParseJSON(localStorage.getItem(KEY_CFG) || '{}', {})
+        });
+        const getHistorico = () => {
+            const parsed = safeParseJSON(localStorage.getItem(KEY_HIST) || '[]', []);
+            return Array.isArray(parsed) ? parsed : [];
+        };
+
+        // ===== TEMA CLARO / ESCURO =====
+        function aplicarTema(tema) {
+            const html = document.documentElement;
+            if (tema === 'dark') {
+                html.classList.add('dark');
+                $('iconeTema').textContent = '☀️';
+            } else {
+                html.classList.remove('dark');
+                $('iconeTema').textContent = '🌙';
+            }
+            localStorage.setItem(KEY_TEMA, tema);
+        }
+        $('btnTema').addEventListener('click', () => {
+            aplicarTema(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+        });
+        aplicarTema(localStorage.getItem(KEY_TEMA) || 'light');
+
+        // ===== DATA DE HOJE =====
+        $('dataHoje').textContent = new Date().toLocaleDateString('pt-BR', {
+            weekday: 'long', day: '2-digit', month: 'long'
+        });
+
+        // ===== CÁLCULO PRINCIPAL =====
+        function calcular() {
+            const cfg = getConfig();
+            const ent = toMin($('inEntrada').value);
+            const almS = toMin($('inAlmocoSaida').value);
+            const almV = toMin($('inAlmocoVolta').value);
+            const saiR = toMin($('inSaidaReal').value);
+
+            localStorage.setItem(KEY_DIA, JSON.stringify({
+                entrada: $('inEntrada').value,
+                almocoSaida: $('inAlmocoSaida').value,
+                almocoVolta: $('inAlmocoVolta').value,
+                saidaReal: $('inSaidaReal').value
+            }));
+
+            if (!$('inEntrada').value) $('labelBaterAgora').textContent = 'Bater Entrada Agora';
+            else if (!$('inAlmocoSaida').value) $('labelBaterAgora').textContent = 'Sair para o Almoço';
+            else if (!$('inAlmocoVolta').value) $('labelBaterAgora').textContent = 'Voltar do Almoço';
+            else if (!$('inSaidaReal').value) $('labelBaterAgora').textContent = 'Bater Saída Agora';
+            else $('labelBaterAgora').textContent = 'Ponto do dia completo!';
+
+            if (ent === null) {
+                $('horarioSaidaPrevisto').textContent = '--:--';
+                $('janelaTolerancia').textContent = 'Preencha sua entrada para calcular';
+                $('statusSaldo').classList.add('hidden');
+                return null;
+            }
+
+            let almocoDur = cfg.almocoPadrao;
+            if (almS !== null && almV !== null && almV >= almS) {
+                almocoDur = almV - almS;
+            }
+
+            const saidaPrev = ent + cfg.jornada + almocoDur;
+            $('horarioSaidaPrevisto').textContent = toHHMM(saidaPrev);
+            $('janelaTolerancia').textContent = `Tolerância CLT (±5 min): ${toHHMM(saidaPrev - 5)} até ${toHHMM(saidaPrev + 5)}`;
+
+            const badge = $('statusSaldo');
+            if (saiR !== null) {
+                const diff = saiR - saidaPrev;
+                const dentroTolerancia = Math.abs(diff) <= 5;
+                badge.textContent = dentroTolerancia
+                    ? `No horário (${fmtSaldo(diff)} dentro da tolerância)`
+                    : `Saldo do dia: ${fmtSaldo(diff)}`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            if (cfg.notificarSaida && saiR === null) {
+                const avisoMin = saidaPrev - 5;
+                if (avisoMin >= 0 && avisoMin < 1440) {
+                    const alvo = new Date();
+                    alvo.setHours(Math.floor(avisoMin / 60), avisoMin % 60, 0, 0);
+                    agendarNotificacao(101, 'PontoWin', `Faltam 5 minutos para sua saída (${toHHMM(saidaPrev)})!`, alvo);
+                }
+            } else {
+                cancelarNotificacao(101);
+            }
+
+            return { saidaPrev, almocoDur, saldo: saiR !== null ? saiR - saidaPrev : 0 };
+        }
+
+        ['inEntrada', 'inAlmocoSaida', 'inAlmocoVolta', 'inSaidaReal'].forEach(id => {
+            $(id).addEventListener('change', calcular);
+        });
+
+        $('btnBaterAgora').addEventListener('click', () => {
+            const hora = agoraHHMM();
+            if (!$('inEntrada').value) { $('inEntrada').value = hora; showToast(`Entrada registrada: ${hora}`); }
+            else if (!$('inAlmocoSaida').value) { $('inAlmocoSaida').value = hora; showToast(`Saída almoço: ${hora}`); }
+            else if (!$('inAlmocoVolta').value) { $('inAlmocoVolta').value = hora; showToast(`Volta almoço: ${hora}`); }
+            else if (!$('inSaidaReal').value) { $('inSaidaReal').value = hora; showToast(`Saída registrada: ${hora}`); }
+            else { showToast('Todos os horários já estão preenchidos.'); return; }
+            calcular();
+        });
+
+        $('btnLimparDia').addEventListener('click', () => {
+            ['inEntrada', 'inAlmocoSaida', 'inAlmocoVolta', 'inSaidaReal'].forEach(id => $(id).value = '');
+            cancelarNotificacao(101);
+            calcular();
+            showToast('Campos limpos.');
+        });
+
+        $('btnSalvarDia').addEventListener('click', () => {
+            const res = calcular();
+            if (!res || !$('inEntrada').value) { showToast('Preencha pelo menos a entrada.'); return; }
+            const dataAtual = hojeISO();
+            const hist = getHistorico().filter(item => item.data !== dataAtual);
+            hist.unshift({
+                data: dataAtual,
+                entrada: $('inEntrada').value,
+                almocoSaida: $('inAlmocoSaida').value || '--:--',
+                almocoVolta: $('inAlmocoVolta').value || '--:--',
+                saidaReal: $('inSaidaReal').value || toHHMM(res.saidaPrev),
+                saldo: res.saldo
+            });
+            localStorage.setItem(KEY_HIST, JSON.stringify(hist));
+            renderHistorico();
+            showToast('Registro salvo no histórico!');
+        });
+
+        // ===== TIMER DE ALMOÇO =====
+        let timerInterval = null;
+        let minutosSelecionados = 60;
+
+        document.querySelectorAll('.btn-preset-timer').forEach(btn => {
+            btn.addEventListener('click', () => {
+                minutosSelecionados = Number(btn.dataset.min);
+                $('inTimerCustom').value = '';
+                document.querySelectorAll('.btn-preset-timer').forEach(b => b.classList.remove('bg-sage-100', 'dark:bg-sage-900', 'border-sage-500'));
+                btn.classList.add('bg-sage-100', 'dark:bg-sage-900', 'border-sage-500');
+                $('timerDisplay').textContent = `${String(minutosSelecionados).padStart(2, '0')}:00`;
+            });
+        });
+
+        $('inTimerCustom').addEventListener('input', (e) => {
+            const val = Number(e.target.value);
+            if (val > 0) {
+                minutosSelecionados = val;
+                document.querySelectorAll('.btn-preset-timer').forEach(b => b.classList.remove('bg-sage-100', 'dark:bg-sage-900', 'border-sage-500'));
+                $('timerDisplay').textContent = `${String(val).padStart(2, '0')}:00`;
+            }
+        });
+
+        function atualizarContagemTimer() {
+            const fim = Number(localStorage.getItem(KEY_TIMER));
+            if (!fim) return;
+            const restanteSeg = Math.max(0, Math.round((fim - Date.now()) / 1000));
+            const min = Math.floor(restanteSeg / 60);
+            const seg = restanteSeg % 60;
+            $('timerDisplay').textContent = `${String(min).padStart(2, '0')}:${String(seg).padStart(2, '0')}`;
+
+            if (restanteSeg <= 0) {
+                pararTimer(false);
+                showToast('⏰ Hora de voltar do almoço e bater o ponto!');
+                if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+            }
+        }
+
+        function iniciarTimer(fimTimestamp) {
+            localStorage.setItem(KEY_TIMER, String(fimTimestamp));
+            $('btnIniciarTimer').classList.add('hidden');
+            $('btnPararTimer').classList.remove('hidden');
+            const fimDate = new Date(fimTimestamp);
+            $('timerInfo').textContent = `Alerta agendado para às ${fimDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+            $('timerInfo').classList.remove('hidden');
+            clearInterval(timerInterval);
+            atualizarContagemTimer();
+            timerInterval = setInterval(atualizarContagemTimer, 1000);
+        }
+
+        function pararTimer(cancelarNotif = true) {
+            clearInterval(timerInterval);
+            localStorage.removeItem(KEY_TIMER);
+            $('btnIniciarTimer').classList.remove('hidden');
+            $('btnPararTimer').classList.add('hidden');
+            $('timerInfo').classList.add('hidden');
+            $('timerDisplay').textContent = '00:00';
+            if (cancelarNotif) cancelarNotificacao(202);
+        }
+
+        $('btnIniciarTimer').addEventListener('click', async () => {
+            const min = Number($('inTimerCustom').value) || minutosSelecionados || 60;
+            const fim = Date.now() + min * 60 * 1000;
+            await agendarNotificacao(202, 'Fim do Almoço — PontoWin', 'Seu tempo acabou — hora de bater o ponto de retorno.', new Date(fim));
+            iniciarTimer(fim);
+            showToast(`Timer de ${min} min iniciado!`);
+        });
+        $('btnPararTimer').addEventListener('click', () => {
+            pararTimer(true);
+            showToast('Timer cancelado.');
+        });
+
+        // ===== CONFIGURAÇÕES =====
+        function salvarConfig() {
+            const almoco = Math.max(0, Math.min(180, Number($('cfgAlmocoPadrao').value) || 0));
+            $('cfgAlmocoPadrao').value = almoco;
+            localStorage.setItem(KEY_CFG, JSON.stringify({
+                jornada: Number($('cfgJornada').value) || 480,
+                almocoPadrao: almoco,
+                notificarSaida: $('cfgNotificarSaida').checked
+            }));
+            calcular();
+        }
+        ['cfgJornada', 'cfgAlmocoPadrao', 'cfgNotificarSaida'].forEach(id => $(id).addEventListener('change', salvarConfig));
+
+        // ===== HISTÓRICO E EXPORTAÇÃO =====
+        function renderHistorico() {
+            const hist = getHistorico();
+            const total = hist.reduce((acc, i) => acc + (Number(i.saldo) || 0), 0);
+            $('saldoTotalBadge').textContent = fmtSaldo(total);
+
+            if (!hist.length) {
+                $('listaHistorico').innerHTML = '<p class="text-center text-sage-600 dark:text-zinc-500 py-3">Nenhum registro salvo ainda.</p>';
+                return;
+            }
+            $('listaHistorico').innerHTML = hist.map(item => {
+                const saldo = Number(item.saldo) || 0;
+                const dataFmt = String(item.data || '').split('-').reverse().join('/');
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-sage-50 dark:bg-zinc-800 border border-sage-100 dark:border-zinc-700">
+                        <div>
+                            <p class="font-semibold text-sage-900 dark:text-sage-100">${escapeHTML(dataFmt)}</p>
+                            <p class="text-[11px] text-sage-600 dark:text-zinc-400">${escapeHTML(item.entrada)} → ${escapeHTML(item.almocoSaida)} / ${escapeHTML(item.almocoVolta)} → ${escapeHTML(item.saidaReal)}</p>
+                        </div>
+                        <span class="font-semibold ${saldo >= 0 ? 'text-sage-700 dark:text-sage-400' : 'text-rose-600'}">${fmtSaldo(saldo)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        $('btnExportarCSV').addEventListener('click', () => {
+            const hist = getHistorico();
+            if (!hist.length) return showToast('Histórico vazio.');
+            const csv = [
+                'Data,Entrada,Saida Almoco,Volta Almoco,Saida,Saldo(min)',
+                ...hist.map(i => `${i.data},${i.entrada},${i.almocoSaida},${i.almocoVolta},${i.saidaReal},${Number(i.saldo) || 0}`)
+            ].join('\n');
+            baixarArquivo(csv, 'text/csv;charset=utf-8;', `pontowin-${hojeISO()}.csv`);
+        });
+
+        $('btnCopiarResumo').addEventListener('click', async () => {
+            const hist = getHistorico();
+            if (!hist.length) return showToast('Histórico vazio.');
+            const texto = hist.map(i => `${i.data}: ${i.entrada} - ${i.almocoSaida}/${i.almocoVolta} - ${i.saidaReal} (${fmtSaldo(i.saldo)})`).join('\n');
+            try {
+                await navigator.clipboard.writeText(texto);
+                showToast('Resumo copiado!');
+            } catch {
+                showToast('Não foi possível copiar.');
+            }
+        });
+
+        $('btnExportarBackup').addEventListener('click', () => {
+            const dados = { app: 'PontoWin', config: getConfig(), historico: getHistorico() };
+            baixarArquivo(JSON.stringify(dados, null, 2), 'application/json', `backup-pontowin-${hojeISO()}.json`);
+        });
+
+        $('inImportarBackup').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const dados = JSON.parse(reader.result);
+                    if (dados.config && typeof dados.config === 'object') {
+                        localStorage.setItem(KEY_CFG, JSON.stringify(dados.config));
+                    }
+                    if (Array.isArray(dados.historico)) {
+                        localStorage.setItem(KEY_HIST, JSON.stringify(dados.historico));
+                    }
+                    carregarInicial();
+                    showToast('Backup restaurado!');
+                } catch {
+                    showToast('Arquivo inválido.');
+                } finally {
+                    e.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        // ===== INICIALIZAÇÃO =====
+        function carregarInicial() {
+            const cfg = getConfig();
+            $('cfgJornada').value = cfg.jornada;
+            $('cfgAlmocoPadrao').value = cfg.almocoPadrao;
+            $('cfgNotificarSaida').checked = Boolean(cfg.notificarSaida);
+
+            const dia = safeParseJSON(localStorage.getItem(KEY_DIA) || '{}', {});
+            $('inEntrada').value = dia.entrada || '';
+            $('inAlmocoSaida').value = dia.almocoSaida || '';
+            $('inAlmocoVolta').value = dia.almocoVolta || '';
+            $('inSaidaReal').value = dia.saidaReal || '';
+
+            const timerFim = Number(localStorage.getItem(KEY_TIMER));
+            if (timerFim && timerFim > Date.now()) {
+                iniciarTimer(timerFim);
+            } else if (timerFim) {
+                pararTimer(false);
+            }
+
+            calcular();
+            renderHistorico();
+        }
+        carregarInicial();
+    </script>
+</body>
+</html>
